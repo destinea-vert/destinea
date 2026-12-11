@@ -1045,7 +1045,9 @@ function voixNav(){ // attend la liste des voix du navigateur (elle arrive parfo
 }
 async function parlerNav(ls,msg){
   if(!("speechSynthesis" in window)) throw {error:"pas de synthèse vocale dans ce navigateur"};
-  const voices=await voixNav(); const v=voices.find(x=>/^fr/i.test(x.lang));
+  const voices=await voixNav();
+  const sc=x=>(/premium|enhanced|am[ée]lior|siri/i.test(x.name)?4:0)+(/am[ée]lie|thomas|audrey|aur[ée]lie|marie|daniel/i.test(x.name)?3:0)+(/^fr[-_]FR/i.test(x.lang)?1:0)-(/compact|shelley|eddy|flo\b|reed|rocko|sandy|grandma|grandpa/i.test(x.name)?3:0);
+  const v=voices.filter(x=>/^fr/i.test(x.lang)).sort((a,b)=>sc(b)-sc(a))[0];
   msg.textContent+=" · "+(v?("voix : "+v.name):(voices.length?"aucune voix française trouvée":"aucune voix installée"));
   speechSynthesis.cancel();
   for(const txt of ls){
