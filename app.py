@@ -38,8 +38,10 @@ def lire():
     jour["n"] += 1
     try:
         r = client.messages.create(
-            model=MODEL, max_tokens=1500,
+            model=MODEL, max_tokens=6000,
             messages=[{"role": "user", "content": prompt}])
+        if r.stop_reason == "max_tokens":
+            app.logger.warning("Reponse coupee (max_tokens), usage=%s", r.usage)
         return jsonify(text="".join(b.text for b in r.content if b.type == "text"))
     except Exception as e:
         app.logger.error("API: %s", e)
