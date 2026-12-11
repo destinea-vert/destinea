@@ -732,8 +732,13 @@ function toggleMus(){musicOn=!musicOn;musLabel();
 $("mus").onclick=toggleMus; $("mus2").onclick=toggleMus;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ctr={cartes:0,profil:0};
-let sampleFn=null;
-(async()=>{try{sampleFn=await claude.use("sample");}catch(e){}})();
+let sampleFn=async(prompt,opts)=>{
+  const r=await fetch("/api/lire",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});
+  let j={}; try{j=await r.json();}catch(e){}
+  if(!r.ok||j.erreur) throw new Error(j.erreur||("HTTP "+r.status));
+  if(opts&&opts.onText) opts.onText({text:j.text});
+  return {text:j.text};
+};
 
 // ===== mémoire : fiches, historique, préférences (dans ce navigateur) =====
 let fiches=[], histo=[], prefs={auto:false}, hSel=-1;
